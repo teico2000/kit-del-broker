@@ -1,18 +1,28 @@
 name: APK
 
-# Arma un APK de prueba (release firmado con la clave de debug): sirve para
-# instalar a mano en Android, no para la Play Store. Se baja desde la pestaña
-# Actions, en "Artifacts" de cada corrida.
+# Arma un APK de prueba en cada push. En la rama principal, si están cargados
+# los secretos de la clave (ver README, "APK actualizable"), lo firma siempre
+# con la misma clave y lo publica como Release: cada versión nueva se instala
+# encima de la anterior sin perder lo guardado.
 on:
   workflow_dispatch:
   push:
-    branches: [main, 'claude/**']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apk-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   apk:
-    name: APK de prueba
+    name: APK
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    env:
+      KIT_VERSION_CODE: ${{ github.run_number }}
+      TIENE_CLAVE: ${{ secrets.KIT_KEYSTORE_BASE64 != '' }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -25,13 +35,48 @@ jobs:
           java-version: 17
       - run: npm ci
       - run: npm test
+
+      - name: Clave de firma
+        if: env.TIENE_CLAVE == 'true'
+        env:
+          KIT_KEYSTORE_BASE64: ${{ secrets.KIT_KEYSTORE_BASE64 }}
+        run: |
+          echo "$KIT_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/kit.keystore"
+          echo "KIT_KEYSTORE_PATH=$RUNNER_TEMP/kit.keystore" >> "$GITHUB_ENV"
+
       - name: Proyecto Android
         run: npx expo prebuild --platform android --no-install
+
       - name: Compilar
         working-directory: android
+        env:
+          KIT_KEYSTORE_PASSWORD: ${{ secrets.KIT_KEYSTORE_PASSWORD }}
+          KIT_KEY_ALIAS: ${{ secrets.KIT_KEY_ALIAS }}
+          KIT_KEY_PASSWORD: ${{ secrets.KIT_KEY_PASSWORD }}
         run: ./gradlew assembleRelease --no-daemon
+
+      - name: Nombre del archivo
+        run: |
+          VERSION=$(grep -oP 'versionName "\K[^"]+' android/app/build.gradle)
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          mv android/app/build/outputs/apk/release/app-release.apk "kit-del-broker-$VERSION.apk"
+
       - uses: actions/upload-artifact@v5
         with:
-          name: kit-del-broker-apk
-          path: android/app/build/outputs/apk/release/app-release.apk
+          name: kit-del-broker-${{ env.VERSION }}
+          path: kit-del-broker-${{ env.VERSION }}.apk
           retention-days: 30
+
+      - name: Publicar Release
+        if: env.TIENE_CLAVE == 'true' && github.ref_name == github.event.repository.default_branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v$VERSION" "kit-del-broker-$VERSION.apk" \
+            --target "$GITHUB_SHA" \
+            --title "Kit del broker $VERSION" \
+            --notes "APK firmado: se instala encima de la versión anterior sin perder los datos. Cambios: $(git log -1 --pretty=%s)"
+
+      - name: Aviso sin clave
+        if: env.TIENE_CLAVE != 'true'
+        run: echo "::warning::APK firmado con la clave de prueba. Para que se actualice encima del anterior, cargá los secretos de la clave (ver README)."

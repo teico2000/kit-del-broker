@@ -60,3 +60,34 @@ tests/              tests con node:test
 ```
 
 Origen: el Kit nació dentro de `mobile/` en la rama `feature/movil-v2` de propiedadlibre3 y se separó acá.
+
+## APK actualizable
+
+GitHub Actions arma un APK en cada push (pestaña **Actions**, en *Artifacts*). En la rama principal, si están cargados los secretos de la clave, además lo firma siempre con la misma clave y lo publica en **Releases**: cada versión nueva se instala encima de la anterior y no se pierde lo guardado. El número de versión sube solo con cada build.
+
+### Cargar la clave (una sola vez)
+
+1. En la PC, crear la clave (pide una contraseña y unos datos; usá la misma contraseña para todo). Con Android Studio instalado, `keytool` está en `C:\Program Files\Android\Android Studio\jbr\bin`:
+
+   ```powershell
+   keytool -genkeypair -v -keystore kit.keystore -alias kit -keyalg RSA -keysize 2048 -validity 10000
+   ```
+
+2. Pasarla a texto y copiarla:
+
+   ```powershell
+   [Convert]::ToBase64String([IO.File]::ReadAllBytes("kit.keystore")) | Set-Clipboard
+   ```
+
+3. En GitHub: **Settings → Secrets and variables → Actions → New repository secret**, cargar:
+
+   | Secreto | Valor |
+   | --- | --- |
+   | `KIT_KEYSTORE_BASE64` | lo que quedó copiado en el paso 2 |
+   | `KIT_KEYSTORE_PASSWORD` | la contraseña |
+   | `KIT_KEY_ALIAS` | `kit` |
+   | `KIT_KEY_PASSWORD` | la contraseña |
+
+4. Guardar `kit.keystore` y la contraseña en un lugar seguro, **fuera del repo**. Si se pierden, los teléfonos tienen que desinstalar la app para instalar la siguiente.
+
+Un APK firmado con la clave de prueba (antes de cargar los secretos) no se actualiza con uno firmado con la clave nueva: esa única vez hay que desinstalar e instalar.
