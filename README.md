@@ -6,6 +6,10 @@ Lo que se guarda (contratos y datos del broker) queda solo en el teléfono, o en
 
 Es un complemento de la web de PropiedadLibre: **no comparte base de datos ni servidor** con ella.
 
+## Documentación
+
+La explicación completa (qué es, cada cálculo con su fórmula, la arquitectura, cómo sumar una calculadora, el APK y las decisiones tomadas) está en **[docs/](docs/README.md)**.
+
 ## Instalarla en Android
 
 1. Entrá a [Releases](../../releases/latest) con tu usuario de GitHub (el repo es privado) y bajá el archivo `kit-del-broker-<versión>.apk` desde el teléfono (o pasalo desde la PC).
