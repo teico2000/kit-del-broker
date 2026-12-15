@@ -43,11 +43,11 @@ Android solo instala una versión encima de otra si las dos están firmadas **co
 
 ## Instalar y actualizar
 
-1. Desde el teléfono, entrar a [Releases](https://github.com/teico2000/kit-del-broker/releases/latest) con una cuenta de GitHub que tenga acceso (el repo es privado) y bajar el `.apk`.
+1. Desde el teléfono, entrar a [Releases](https://github.com/teico2000/kit-del-broker/releases/latest) (no hace falta cuenta: el repo es público) y bajar el `.apk`.
 2. Abrirlo y permitir "instalar apps de origen desconocido" si Android lo pide.
 3. Para enterarse de versiones nuevas: en GitHub, **Watch → Custom → Releases**. Llega un mail con cada versión.
 
-La app no busca actualizaciones sola: como el repo es privado, haría falta un token dentro de la app, y no vale la pena para la tesis.
+La app no busca actualizaciones sola: para la tesis alcanza con el aviso de GitHub. Ahora que el repo es público se podría sumar un chequeo contra la API de Releases sin token, si hiciera falta.
 
 ## Si el build falla
 

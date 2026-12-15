@@ -20,6 +20,7 @@ Registro de las decisiones del proyecto, con la fecha y el motivo. Si alguna se 
 | 15/12/2026 | **APK por GitHub Actions**, firmado siempre con la misma clave y publicado en Releases en cada push a la rama principal. | Que Octavio y los que prueban tengan siempre la última versión, instalable encima sin perder datos. |
 | 15/12/2026 | Rama principal: **`main`**. | Es lo que espera cualquiera que abre el repo. |
 | 15/12/2026 | Octavio entra al repo como **colaborador**. | Para que pruebe el APK. En un repo de cuenta personal GitHub no permite acceso de solo lectura. |
+| 15/12/2026 | El repo pasa a ser **público**. | Pedido de Matteo. Antes se revisó todo el historial: no hay claves ni contraseñas, y los secretos de Actions siguen privados. Cualquiera puede ver el código y bajar el APK. |
 
 ## Abierto
 
