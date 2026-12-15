@@ -11,6 +11,10 @@ Es un complemento de la web de PropiedadLibre: **no comparte base de datos ni se
 | Ajuste de alquiler | Aumento por IPC (INDEC) o ICL (BCRA), con proyección y cronograma. Sale como aviso por WhatsApp o PDF. |
 | Gastos de ingreso | Lo que pone el inquilino para entrar: depósito, honorarios (Ley 10.973) y sellado (Provincia de Buenos Aires). |
 | Rentabilidad | Cuánto rinde una propiedad por año y en cuántos años se recupera. |
+| Contratos guardados | Guarda contratos de alquiler en el teléfono y los ordena por el próximo aumento. |
+| Tasación rápida | Valor sugerido y rango con 3 a 5 comparables (m² homologado). Informe PDF para el dueño. |
+| Descripción de aviso | Título y texto para el portal armados con una plantilla, sin conexión. |
+| Gastos de compraventa | Cuánto pone el comprador y cuánto le queda al vendedor (comisiones, escribano, sellos PBA). |
 
 ## Cómo correrla
 
@@ -43,7 +47,7 @@ npm run indices
 ## Estructura
 
 ```
-src/app/            pantallas (Expo Router): inicio, alquiler, gastos, rentabilidad
+src/app/            pantallas (Expo Router): una por calculadora
 src/components/     sistema visual (theme.ts: papel cálido, verde pino, terracota; Fraunces + Inter) y piezas de UI
 src/features/kit/   piezas compartidas del Kit (barra de WhatsApp/PDF, cifras)
 src/lib/kit/        motor de cálculo, sin dependencias de React (tiene tests)

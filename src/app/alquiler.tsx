@@ -1,13 +1,16 @@
+import { useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
 import { color, espacio, tipo } from '../components/theme';
-import { Aviso, Campo, Chip, Contenido, Presionable, Segmentado, Tarjeta, TituloSeccion } from '../components/ui';
+import { Aviso, Boton, Cargando, Campo, Chip, Contenido, Presionable, Segmentado, Tarjeta, TituloSeccion } from '../components/ui';
 import { AccionesDeAviso, Cifra } from '../features/kit/piezas';
+import { useContratos } from '../features/kit/useContratos';
 import { precio } from '../lib/formato';
 import { textoAvisoAjuste, htmlAjuste } from '../lib/kit/aviso';
 import { calcularCronograma, validar, type Cronograma, type Periodo, type TipoIndice } from '../lib/kit/ajuste';
 import { INDICES_EMPAQUETADOS } from '../lib/kit/datosIndices';
 import { numeroDeTexto } from '../lib/kit/entrada';
+import type { ContratoGuardado } from '../lib/kit/contratos';
 import { fechaATexto, fechaDeTexto, hoyIso } from '../lib/kit/fechas';
 import { promedioIPC } from '../lib/kit/indices';
 
@@ -45,16 +48,31 @@ function FilaPeriodo({ p }: { p: Periodo }) {
   );
 }
 
+const t = (n: number) => n.toLocaleString('es-AR', { maximumFractionDigits: 2 });
+
+/** Si viene de "Contratos guardados", abre con los datos de ese contrato. */
 export default function AjusteAlquiler() {
+  const { id } = useLocalSearchParams<{ id?: string }>();
+  const { lista } = useContratos();
+  if (id && !lista) return <Cargando />;
+  const inicial = id ? lista?.find((c) => c.id === id) : undefined;
+  return <Formulario key={inicial?.id ?? 'nuevo'} inicial={inicial} />;
+}
+
+function Formulario({ inicial }: { inicial?: ContratoGuardado }) {
   const indices = INDICES_EMPAQUETADOS;
-  const [indice, setIndice] = useState<TipoIndice>('IPC');
-  const [referencia, setReferencia] = useState('');
-  const [alquiler, setAlquiler] = useState('');
-  const [inicio, setInicio] = useState('');
-  const [duracion, setDuracion] = useState(24);
-  const [frecuencia, setFrecuencia] = useState(3);
-  const [rezago, setRezago] = useState<'1' | '2'>('2');
-  const [supuesto, setSupuesto] = useState('');
+  const [indice, setIndice] = useState<TipoIndice>(inicial?.indice ?? 'IPC');
+  const [referencia, setReferencia] = useState(inicial?.referencia ?? '');
+  const [alquiler, setAlquiler] = useState(inicial ? t(inicial.alquilerInicial) : '');
+  const [inicio, setInicio] = useState(inicial ? fechaATexto(inicial.inicio) : '');
+  const [duracion, setDuracion] = useState(inicial?.duracion ?? 24);
+  const [frecuencia, setFrecuencia] = useState(inicial?.frecuencia ?? 3);
+  const [rezago, setRezago] = useState<'1' | '2'>(inicial?.rezago === 1 ? '1' : '2');
+  const [supuesto, setSupuesto] = useState(inicial?.supuestoMensual == null ? '' : t(inicial.supuestoMensual));
+  const [guardadoId, setGuardadoId] = useState<string | null>(inicial?.id ?? null);
+  const [aviso, setAviso] = useState<string | null>(null);
+  const { guardar } = useContratos();
+
 
   const sugerido = promedioIPC(indices.ipc, 3);
   const datos = useMemo(() => ({
@@ -130,6 +148,21 @@ export default function AjusteAlquiler() {
 
               {cronograma.avisos.map((a) => <Aviso key={a} tono="advertencia" texto={a} />)}
               {indices.provisorio && <Aviso tono="advertencia" texto="Índices provisorios: verificá los valores contra INDEC / BCRA antes de mandarlo." />}
+
+              <Boton
+                titulo={guardadoId ? 'Actualizar contrato guardado' : 'Guardar contrato'}
+                icono="bookmark"
+                variante="secundario"
+                onPress={() => {
+                  const c: ContratoGuardado = {
+                    id: guardadoId ?? `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+                    referencia: referencia.trim(), indice, alquilerInicial: datos.alquilerInicial, inicio: datos.inicio,
+                    frecuencia, duracion, rezago: Number(rezago), supuestoMensual: numeroDeTexto(supuesto), guardado: new Date().toISOString(),
+                  };
+                  guardar(c).then(() => { setGuardadoId(c.id); setAviso('Guardado. Lo ves en «Contratos guardados».'); }).catch(() => setAviso('No se pudo guardar en el teléfono.'));
+                }}
+              />
+              {!!aviso && <Aviso tono="exito" texto={aviso} />}
 
               <View style={{ gap: espacio.xs }}>
                 <TituloSeccion titulo="Cronograma" />
