@@ -6,6 +6,16 @@ Lo que se guarda (contratos y datos del broker) queda solo en el teléfono, o en
 
 Es un complemento de la web de PropiedadLibre: **no comparte base de datos ni servidor** con ella.
 
+## Instalarla en Android
+
+1. Entrá a [Releases](../../releases/latest) con tu usuario de GitHub (el repo es privado) y bajá el archivo `kit-del-broker-<versión>.apk` desde el teléfono (o pasalo desde la PC).
+2. Abrilo. Si Android lo pide, permití "instalar apps de origen desconocido" para el navegador o el administrador de archivos.
+3. Listo: no pide cuenta ni internet.
+
+**Actualizaciones:** cada cambio que entra a la rama principal publica una versión nueva en Releases. Se instala encima de la anterior y no se pierde lo guardado. Para enterarte, en GitHub tocá **Watch → Custom → Releases**.
+
+Si tenías instalada una versión de prueba anterior a la 0.1.5, desinstalala una vez antes de instalar la nueva (estaba firmada con otra clave).
+
 ## Qué hace
 
 **Alquileres**
@@ -37,7 +47,7 @@ Es un complemento de la web de PropiedadLibre: **no comparte base de datos ni se
 
 ## Cómo correrla
 
-Necesitás Node 22.
+Necesitás Node 22 (en la PC). Para verla en el teléfono durante el desarrollo, alcanza con la web o con un APK de Releases.
 
 ```bash
 npm install

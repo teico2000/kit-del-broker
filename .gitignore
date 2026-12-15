@@ -44,5 +44,5 @@ yarn-error.*
 /ios
 /android
 
-# APKs de prueba
-*.apk
+# clave de firma (nunca subirla)
+*.keystore
