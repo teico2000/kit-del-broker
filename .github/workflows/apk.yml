@@ -40,22 +40,28 @@ jobs:
         if: env.TIENE_CLAVE == 'true'
         env:
           KIT_KEYSTORE_BASE64: ${{ secrets.KIT_KEYSTORE_BASE64 }}
-          KIT_KEYSTORE_PASSWORD: ${{ secrets.KIT_KEYSTORE_PASSWORD }}
+          PWD_ALMACEN: ${{ secrets.KIT_KEYSTORE_PASSWORD }}
+          ALIAS: ${{ secrets.KIT_KEY_ALIAS }}
+          PWD_CLAVE: ${{ secrets.KIT_KEY_PASSWORD }}
         run: |
-          # Desde Windows el texto puede llegar con saltos de línea o una marca BOM: se limpian.
+          # Desde Windows los secretos pueden llegar con saltos de línea (CRLF) o una marca BOM: se limpian.
+          limpiar() { printf '%s' "$1" | tr -d '\r\n\357\273\277'; }
           printf '%s' "$KIT_KEYSTORE_BASE64" | tr -d '\r\n\t \357\273\277' | base64 -d > "$RUNNER_TEMP/kit.keystore"
-          keytool -list -keystore "$RUNNER_TEMP/kit.keystore" -storepass:env KIT_KEYSTORE_PASSWORD > /dev/null
-          echo "KIT_KEYSTORE_PATH=$RUNNER_TEMP/kit.keystore" >> "$GITHUB_ENV"
+          P1=$(limpiar "$PWD_ALMACEN"); P2=$(limpiar "$PWD_CLAVE"); A=$(limpiar "$ALIAS")
+          echo "::add-mask::$P1"; echo "::add-mask::$P2"
+          KIT_KEYSTORE_PASSWORD="$P1" keytool -list -keystore "$RUNNER_TEMP/kit.keystore" -storepass:env KIT_KEYSTORE_PASSWORD -alias "$A" | head -3
+          {
+            echo "KIT_KEYSTORE_PATH=$RUNNER_TEMP/kit.keystore"
+            echo "KIT_KEYSTORE_PASSWORD=$P1"
+            echo "KIT_KEY_PASSWORD=$P2"
+            echo "KIT_KEY_ALIAS=$A"
+          } >> "$GITHUB_ENV"
 
       - name: Proyecto Android
         run: npx expo prebuild --platform android --no-install
 
       - name: Compilar
         working-directory: android
-        env:
-          KIT_KEYSTORE_PASSWORD: ${{ secrets.KIT_KEYSTORE_PASSWORD }}
-          KIT_KEY_ALIAS: ${{ secrets.KIT_KEY_ALIAS }}
-          KIT_KEY_PASSWORD: ${{ secrets.KIT_KEY_PASSWORD }}
         run: ./gradlew assembleRelease --no-daemon
 
       - name: Nombre del archivo
