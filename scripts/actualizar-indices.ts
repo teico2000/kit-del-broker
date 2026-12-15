@@ -1,5 +1,5 @@
 // Baja el IPC (INDEC) y el ICL (BCRA) y reescribe src/lib/kit/datosIndices.ts.
-// Uso, en mobile/:  npm run indices
+// Uso, en la raíz del repo:  npm run indices
 // IPC: primero el CSV de www.indec.gob.ar; si no responde, la API de apis.datos.gob.ar.
 // ICL: API de estadísticas v4.0 de api.bcra.gob.ar (la v3.0 responde 410). No usa dependencias.
 
