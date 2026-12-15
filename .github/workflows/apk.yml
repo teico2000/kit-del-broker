@@ -40,8 +40,11 @@ jobs:
         if: env.TIENE_CLAVE == 'true'
         env:
           KIT_KEYSTORE_BASE64: ${{ secrets.KIT_KEYSTORE_BASE64 }}
+          KIT_KEYSTORE_PASSWORD: ${{ secrets.KIT_KEYSTORE_PASSWORD }}
         run: |
-          echo "$KIT_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/kit.keystore"
+          # Desde Windows el texto puede llegar con saltos de línea o una marca BOM: se limpian.
+          printf '%s' "$KIT_KEYSTORE_BASE64" | tr -d '\r\n\t \357\273\277' | base64 -d > "$RUNNER_TEMP/kit.keystore"
+          keytool -list -keystore "$RUNNER_TEMP/kit.keystore" -storepass:env KIT_KEYSTORE_PASSWORD > /dev/null
           echo "KIT_KEYSTORE_PATH=$RUNNER_TEMP/kit.keystore" >> "$GITHUB_ENV"
 
       - name: Proyecto Android
