@@ -3,6 +3,7 @@ import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-na
 import { color, espacio, tipo } from '../components/theme';
 import { Aviso, Boton, Campo, Contenido, Segmentado, Tarjeta, TituloSeccion } from '../components/ui';
 import { AccionesDeAviso, Cifra } from '../features/kit/piezas';
+import { usePerfil } from '../features/kit/usePerfil';
 import { precio } from '../lib/formato';
 import { htmlTasacion, textoAvisoTasacion } from '../lib/kit/aviso';
 import { numeroDeTexto } from '../lib/kit/entrada';
@@ -60,7 +61,8 @@ export default function Tasacion() {
   }, [m, neg, filas, pide]);
 
   const veredicto = r ? veredictoPrecio(r.diferenciaPct) : null;
-  const ref = { referencia };
+  const { firma } = usePerfil();
+  const ref = { referencia, quien: firma };
   const cambiar = (f: Fila) => setFilas((fs) => fs.map((x) => (x.id === f.id ? f : x)));
 
   return (

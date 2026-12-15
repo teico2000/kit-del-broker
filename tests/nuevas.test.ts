@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { htmlCompra, htmlTasacion, textoAvisoCompra, textoAvisoTasacion } from '../src/lib/kit/aviso.ts';
-import { cuandoAjusta, diasEntre, guardarContrato, leerContratos, ordenarPorAjuste, quitarContrato, resumir, type ContratoGuardado } from '../src/lib/kit/contratos.ts';
+import { cuandoAjusta, diasEntre, guardarContrato, leerContratos, ordenarPorAjuste, proximosAjustes, quitarContrato, resumir, type ContratoGuardado } from '../src/lib/kit/contratos.ts';
 import { descripcionAviso, tituloAviso, type DatosAviso } from '../src/lib/kit/descripcion.ts';
 import { avisoComision, COMPRA_POR_DEFECTO, gastosDeCompra } from '../src/lib/kit/compra.ts';
+import { firma, leerPerfil, PERFIL_VACIO } from '../src/lib/kit/perfil.ts';
 import { tasar, veredictoPrecio, type Comparable } from '../src/lib/kit/tasacion.ts';
 
 const comp = (precio: number, metros: number, publicada = false, ajustePct = 0): Comparable => ({ referencia: '', precio, metros, publicada, ajustePct });
@@ -106,4 +107,18 @@ test('descripción: título corto y texto con lo cargado', () => {
   const alq = { ...d, operacion: 'alquiler' as const, caracteristicas: [], precio: 800000, moneda: 'ARS' as const };
   assert.match(tituloAviso(alq), /^Alquiler: /);
   assert.match(descripcionAviso(alq), /Alquiler: \$ 800\.000 por mes · Expensas/);
+});
+
+test('inicio: solo los aumentos de los próximos 30 días', () => {
+  const ipc: Record<string, number> = {};
+  for (let m = 1; m <= 12; m++) ipc[`2026-${String(m).padStart(2, '0')}`] = 2;
+  const r = proximosAjustes([contrato('lejos', '2026-02-01'), contrato('cerca', '2026-01-01')], { ipc, icl: [] }, '2026-12-15');
+  assert.deepEqual(r.map((x) => x.contrato.id), ['cerca']);
+});
+
+test('perfil: firma con lo cargado y lectura tolerante', () => {
+  assert.equal(firma({ nombre: 'Ana Pérez', inmobiliaria: '', matricula: '1234', telefono: ' 11 5555-5555 ' }), 'Ana Pérez · Mat. 1234 · 11 5555-5555');
+  assert.equal(firma(PERFIL_VACIO), undefined);
+  assert.deepEqual(leerPerfil('{roto'), PERFIL_VACIO);
+  assert.equal(leerPerfil(JSON.stringify({ nombre: 'Ana', telefono: 5 })).telefono, '');
 });

@@ -3,6 +3,7 @@ import { KeyboardAvoidingView, Platform, ScrollView, Share, Text, View } from 'r
 import { espacio, tipo } from '../components/theme';
 import { Aviso, BarraInferior, Boton, Campo, Chip, Contenido, Segmentado, Tarjeta } from '../components/ui';
 import { mandarPorWhatsapp } from '../features/kit/piezas';
+import { usePerfil } from '../features/kit/usePerfil';
 import { mensajeDeError } from '../lib/formato';
 import { CARACTERISTICAS, descripcionAviso, tituloAviso, type Caracteristica, type Operacion, type TipoPropiedad } from '../lib/kit/descripcion';
 import { numeroDeTexto } from '../lib/kit/entrada';
@@ -29,11 +30,12 @@ export default function Descripcion() {
   const [marcadas, setMarcadas] = useState<Caracteristica[]>([]);
   const [extra, setExtra] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const { firma } = usePerfil();
 
   const datos = { operacion, tipo: tipoProp, barrio, ambientes: numeroDeTexto(ambientes), dormitorios: numeroDeTexto(dormitorios), banos: numeroDeTexto(banos), metrosCubiertos: numeroDeTexto(cubiertos), metrosTotales: numeroDeTexto(totales), precio: numeroDeTexto(valor), moneda, expensas: numeroDeTexto(expensas), caracteristicas: marcadas, extra };
   const texto = { titulo: tituloAviso(datos), cuerpo: descripcionAviso(datos) };
   const listo = !!(barrio.trim() || ambientes.trim() || cubiertos.trim() || totales.trim());
-  const completo = `${texto.titulo}\n\n${texto.cuerpo}`;
+  const completo = `${texto.titulo}\n\n${texto.cuerpo}${firma ? `\n\n${firma}` : ''}`;
   const alternar = (c: Caracteristica) => setMarcadas((m) => (m.includes(c) ? m.filter((x) => x !== c) : [...m, c]));
 
   return (

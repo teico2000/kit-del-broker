@@ -81,3 +81,11 @@ export function cuandoAjusta(dias: number | null): string {
   if (dias === 1) return 'Ajusta mañana';
   return `Ajusta en ${dias} días`;
 }
+
+/** Días hacia adelante en los que un aumento se muestra en el inicio. */
+export const DIAS_AVISO = 30;
+
+/** Contratos con un aumento dentro de los próximos DIAS_AVISO días, el más cercano primero. */
+export function proximosAjustes(lista: ContratoGuardado[], indices: Pick<Indices, 'ipc' | 'icl'>, hoy: string): ResumenContrato[] {
+  return ordenarPorAjuste(lista.map((c) => resumir(c, indices, hoy))).filter((r) => r.diasParaAjuste !== null && r.diasParaAjuste <= DIAS_AVISO);
+}

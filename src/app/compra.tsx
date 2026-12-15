@@ -3,6 +3,7 @@ import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-na
 import { color, espacio, tipo } from '../components/theme';
 import { Aviso, Campo, Chip, Contenido, Segmentado, Tarjeta } from '../components/ui';
 import { AccionesDeAviso, Cifra } from '../features/kit/piezas';
+import { usePerfil } from '../features/kit/usePerfil';
 import { precio } from '../lib/formato';
 import { htmlCompra, textoAvisoCompra } from '../lib/kit/aviso';
 import { avisoComision, COMPRA_POR_DEFECTO, gastosDeCompra, SELLOS_COMPRA_PBA } from '../lib/kit/compra';
@@ -47,7 +48,8 @@ export default function GastosDeCompra() {
     gastosVendedor: n(vendedor),
   })), [precioVenta, comComprador, comVendedor, sellos, escribano, tramites, vendedor]);
   const aviso = avisoComision(n(comComprador), n(comVendedor));
-  const ref = { referencia };
+  const { firma } = usePerfil();
+  const ref = { referencia, quien: firma };
 
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>

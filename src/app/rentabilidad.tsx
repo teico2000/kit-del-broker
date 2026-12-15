@@ -3,6 +3,7 @@ import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-na
 import { espacio, tipo } from '../components/theme';
 import { Aviso, BarraInferior, Boton, Campo, Contenido, Segmentado, Tarjeta } from '../components/ui';
 import { Cifra, mandarPorWhatsapp } from '../features/kit/piezas';
+import { usePerfil } from '../features/kit/usePerfil';
 import { precio } from '../lib/formato';
 import { numeroDeTexto } from '../lib/kit/entrada';
 import { rentabilidad } from '../lib/kit/rentabilidad';
@@ -16,6 +17,7 @@ export default function Rentabilidad() {
   const [alquiler, setAlquiler] = useState('');
   const [vacios, setVacios] = useState('1');
   const [gastos, setGastos] = useState('');
+  const { firma } = usePerfil();
 
   const r = useMemo(() => {
     const c = numeroDeTexto(compra);
@@ -61,6 +63,7 @@ export default function Rentabilidad() {
               `Precio: ${precio(moneda, numeroDeTexto(compra) ?? 0)} · Alquiler: ${precio(moneda, numeroDeTexto(alquiler) ?? 0)} por mes`,
               `Neta anual: *${p1(r.netaPct)}* (bruta ${p1(r.brutaPct)})`,
               r.anosDeRecupero === null ? '' : `Se recupera en ${r.anosDeRecupero.toLocaleString('es-AR', { maximumFractionDigits: 1 })} años`,
+              firma ? `\n— ${firma}` : '',
             ].filter(Boolean).join('\n')).catch(() => undefined);
           }}
           style={{ flex: 1 }}

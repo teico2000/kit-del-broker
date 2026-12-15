@@ -3,6 +3,7 @@ import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-na
 import { color, espacio, tipo } from '../components/theme';
 import { Aviso, Campo, Chip, Contenido, Tarjeta } from '../components/ui';
 import { AccionesDeAviso, Cifra } from '../features/kit/piezas';
+import { usePerfil } from '../features/kit/usePerfil';
 import { precio } from '../lib/formato';
 import { htmlGastos, textoAvisoGastos } from '../lib/kit/aviso';
 import { numeroDeTexto } from '../lib/kit/entrada';
@@ -26,7 +27,8 @@ export default function GastosDeIngreso() {
     return r.lineas.length ? r : null;
   }, [alquiler, duracion, deposito, adelantados, honorarios, sellado, otros]);
 
-  const ref = { referencia };
+  const { firma } = usePerfil();
+  const ref = { referencia, quien: firma };
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: espacio.m, paddingBottom: espacio.xxxl }}>

@@ -2,6 +2,8 @@
 
 App para brokers inmobiliarios con las cuentas del día a día. Funciona **sin cuenta y sin conexión**: todo se calcula en el teléfono con los índices que vienen dentro de la app.
 
+Lo que se guarda (contratos y datos del broker) queda solo en el teléfono, o en el localStorage del navegador en web: no hay cuentas ni usuarios.
+
 Es un complemento de la web de PropiedadLibre: **no comparte base de datos ni servidor** con ella.
 
 ## Qué hace
@@ -11,9 +13,10 @@ Es un complemento de la web de PropiedadLibre: **no comparte base de datos ni se
 | Ajuste de alquiler | Aumento por IPC (INDEC) o ICL (BCRA), con proyección y cronograma. Sale como aviso por WhatsApp o PDF. |
 | Gastos de ingreso | Lo que pone el inquilino para entrar: depósito, honorarios (Ley 10.973) y sellado (Provincia de Buenos Aires). |
 | Rentabilidad | Cuánto rinde una propiedad por año y en cuántos años se recupera. |
-| Contratos guardados | Guarda contratos de alquiler en el teléfono y los ordena por el próximo aumento. |
+| Contratos guardados | Guarda contratos de alquiler en el teléfono y los ordena por el próximo aumento. Los de los próximos 30 días aparecen en el inicio. |
 | Tasación rápida | Valor sugerido y rango con 3 a 5 comparables (m² homologado). Informe PDF para el dueño. |
 | Descripción de aviso | Título y texto para el portal armados con una plantilla, sin conexión. |
+| Mis datos | Nombre, inmobiliaria, matrícula y teléfono: firman cada WhatsApp y PDF. |
 | Gastos de compraventa | Cuánto pone el comprador y cuánto le queda al vendedor (comisiones, escribano, sellos PBA). |
 
 ## Cómo correrla

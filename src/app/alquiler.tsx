@@ -4,6 +4,7 @@ import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-na
 import { color, espacio, tipo } from '../components/theme';
 import { Aviso, Boton, Cargando, Campo, Chip, Contenido, Presionable, Segmentado, Tarjeta, TituloSeccion } from '../components/ui';
 import { AccionesDeAviso, Cifra } from '../features/kit/piezas';
+import { usePerfil } from '../features/kit/usePerfil';
 import { useContratos } from '../features/kit/useContratos';
 import { precio } from '../lib/formato';
 import { textoAvisoAjuste, htmlAjuste } from '../lib/kit/aviso';
@@ -89,7 +90,8 @@ function Formulario({ inicial }: { inicial?: ContratoGuardado }) {
     return calcularCronograma({ ...datos, indice, indices, rezago: Number(rezago), supuestoMensual: numeroDeTexto(supuesto), hoy: hoyIso() });
   }, [datos, empezo, indice, indices, rezago, supuesto]);
 
-  const ref = { referencia };
+  const { firma } = usePerfil();
+  const ref = { referencia, quien: firma };
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: espacio.m, paddingBottom: espacio.xxxl }}>

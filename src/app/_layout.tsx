@@ -40,6 +40,7 @@ export default function Layout() {
           <Stack.Screen name="alquiler" options={{ title: 'Ajuste de alquiler' }} />
           <Stack.Screen name="gastos" options={{ title: 'Gastos de ingreso' }} />
           <Stack.Screen name="rentabilidad" options={{ title: 'Rentabilidad' }} />
+          <Stack.Screen name="perfil" options={{ title: 'Mis datos' }} />
           <Stack.Screen name="contratos" options={{ title: 'Contratos guardados' }} />
           <Stack.Screen name="tasacion" options={{ title: 'Tasación rápida' }} />
           <Stack.Screen name="descripcion" options={{ title: 'Descripción de aviso' }} />
