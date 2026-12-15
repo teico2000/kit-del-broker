@@ -4,7 +4,9 @@ import { escapar, precio } from '../formato.ts';
 import type { Cronograma, Periodo } from './ajuste.ts';
 import { fechaATexto } from './fechas.ts';
 import type { ResultadoCompra } from './compra.ts';
+import type { DatosCredito, ResultadoCredito } from './credito.ts';
 import type { LineaGasto } from './gastos.ts';
+import type { DatosRentabilidad, ResultadoRentabilidad } from './rentabilidad.ts';
 import { veredictoPrecio, type ResultadoTasacion } from './tasacion.ts';
 
 const pesos = (n: number | null) => (n === null ? 'a calcular' : precio('ARS', n));
@@ -147,4 +149,71 @@ export function htmlCompra(r: ResultadoCompra, moneda: string, precioVenta: numb
     <div class="caja" style="margin-top:14pt">Al vendedor le queda<b>${escapar(precio(moneda, r.vendedor.neto))}</b></div>
     ${tabla(r.vendedor.lineas)}
     <div class="pie">${ref.quien ? `${escapar(ref.quien)} · ` : ''}Estimación orientativa para Provincia de Buenos Aires. No incluye hipoteca ni impuestos a la ganancia del vendedor; confirmá con el escribano.</div>`);
+}
+
+const p1 = (n: number) => `${n.toLocaleString('es-AR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %`;
+const anios = (n: number | null) => (n === null ? 'No se recupera con este ingreso' : `${n.toLocaleString('es-AR', { maximumFractionDigits: 1 })} años`);
+
+export function textoAvisoRentabilidad(d: DatosRentabilidad, r: ResultadoRentabilidad, moneda: string, ref: Referencia = {}): string {
+  const l = [`*Rentabilidad estimada*${ref.referencia ? ` · ${ref.referencia.trim()}` : ''}`, ''];
+  l.push(`Precio: ${precio(moneda, d.precioCompra)} · Alquiler: ${precio(moneda, d.alquilerMensual)} por mes`);
+  l.push(`Neta anual: *${p1(r.netaPct)}* (bruta ${p1(r.brutaPct)})`);
+  l.push(`Ingreso neto por año: ${precio(moneda, r.ingresoNetoAnual)}`);
+  l.push(`Se recupera en: ${anios(r.anosDeRecupero)}`);
+  if (ref.quien) l.push('', `— ${ref.quien}`);
+  return l.join('\n');
+}
+
+export function htmlRentabilidad(d: DatosRentabilidad, r: ResultadoRentabilidad, moneda: string, ref: Referencia = {}): string {
+  const fila = (a: string, b: string) => `<tr><td>${escapar(a)}</td><td class="num">${escapar(b)}</td></tr>`;
+  return documento(`
+    <div class="marca">PropiedadLibre · Kit del broker</div>
+    <h1>Rentabilidad estimada</h1>
+    <div class="ref">${escapar(ref.referencia?.trim() || '')}</div>
+    <div class="caja">Rentabilidad neta anual<b>${escapar(p1(r.netaPct))}</b>Bruta: ${escapar(p1(r.brutaPct))}</div>
+    <table><tr><th>Dato</th><th class="num">Valor</th></tr>
+      ${fila('Precio de compra', precio(moneda, d.precioCompra))}
+      ${fila('Alquiler mensual', precio(moneda, d.alquilerMensual))}
+      ${fila('Meses vacía al año', String(d.mesesVacios))}
+      ${fila('Gastos al año', precio(moneda, d.gastosAnuales))}
+      ${fila('Ingreso bruto por año', precio(moneda, r.ingresoBrutoAnual))}
+      ${fila('Ingreso neto por año', precio(moneda, r.ingresoNetoAnual))}
+      ${fila('Se recupera en', anios(r.anosDeRecupero))}
+    </table>
+    <div class="pie">${ref.quien ? `${escapar(ref.quien)} · ` : ''}No incluye inflación, impuestos a las ganancias ni la suba o baja del valor de la propiedad.</div>`);
+}
+
+const pesosAvisos = (n: number) => precio('ARS', n);
+
+export function textoAvisoCredito(d: DatosCredito, r: ResultadoCredito, ref: Referencia = {}): string {
+  const l = [`*Simulación de crédito hipotecario UVA*${ref.referencia ? ` · ${ref.referencia.trim()}` : ''}`, ''];
+  l.push(`Propiedad: ${precio('USD', d.precio)} · Préstamo: ${precio('USD', r.prestamoUsd)} (${d.financiadoPct.toLocaleString('es-AR')} %)`);
+  l.push(`Plazo: ${d.plazoAnios} años · TNA ${d.tnaPct.toLocaleString('es-AR')} %`);
+  l.push(`Primera cuota: *${pesosAvisos(r.cuotaPesos)}* (se ajusta por UVA)`);
+  l.push(`Ingreso neto que pide el banco: *${pesosAvisos(r.ingresoNecesario)}* por mes`);
+  l.push(`Ahorro necesario: ${precio('USD', r.efectivoUsd)} (anticipo ${precio('USD', r.anticipoUsd)} + gastos ${precio('USD', r.gastosUsd)})`);
+  l.push('', `_Dólar a ${pesosAvisos(d.tipoCambio)}. Simulación orientativa: cada banco tiene sus condiciones._`);
+  if (ref.quien) l.push('', `— ${ref.quien}`);
+  return l.join('\n');
+}
+
+export function htmlCredito(d: DatosCredito, r: ResultadoCredito, ref: Referencia = {}): string {
+  const fila = (a: string, b: string) => `<tr><td>${escapar(a)}</td><td class="num">${escapar(b)}</td></tr>`;
+  return documento(`
+    <div class="marca">PropiedadLibre · Kit del broker</div>
+    <h1>Crédito hipotecario UVA</h1>
+    <div class="ref">${escapar(ref.referencia?.trim() || '')}</div>
+    <div class="caja">Primera cuota<b>${escapar(pesosAvisos(r.cuotaPesos))}</b>Se ajusta todos los meses por UVA (inflación).</div>
+    <div class="caja">Ingreso neto que pide el banco<b>${escapar(pesosAvisos(r.ingresoNecesario))}</b>La cuota no puede pasar el ${d.cuotaIngresoPct.toLocaleString('es-AR')} % del ingreso.</div>
+    <table><tr><th>Dato</th><th class="num">Valor</th></tr>
+      ${fila('Precio de la propiedad', precio('USD', d.precio))}
+      ${fila(`Préstamo (${d.financiadoPct.toLocaleString('es-AR')} %)`, `${precio('USD', r.prestamoUsd)} · ${pesosAvisos(r.prestamoPesos)}`)}
+      ${fila('Plazo', `${d.plazoAnios} años (${r.cuotas} cuotas)`)}
+      ${fila('Tasa nominal anual', `${d.tnaPct.toLocaleString('es-AR')} % + UVA`)}
+      ${fila('Anticipo', precio('USD', r.anticipoUsd))}
+      ${fila(`Gastos de compra (${d.gastosPct.toLocaleString('es-AR')} %)`, precio('USD', r.gastosUsd))}
+      ${fila('Ahorro necesario', precio('USD', r.efectivoUsd))}
+      ${fila('Dólar usado', pesosAvisos(d.tipoCambio))}
+    </table>
+    <div class="pie">${ref.quien ? `${escapar(ref.quien)} · ` : ''}Simulación orientativa con sistema francés. Cada banco fija su tasa, plazo, monto máximo y seguros: confirmá con el banco.</div>`);
 }

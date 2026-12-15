@@ -8,16 +8,32 @@ Es un complemento de la web de PropiedadLibre: **no comparte base de datos ni se
 
 ## Qué hace
 
-| Calculadora | Qué resuelve |
+**Alquileres**
+
+| Pantalla | Qué resuelve |
 | --- | --- |
-| Ajuste de alquiler | Aumento por IPC (INDEC) o ICL (BCRA), con proyección y cronograma. Sale como aviso por WhatsApp o PDF. |
-| Gastos de ingreso | Lo que pone el inquilino para entrar: depósito, honorarios (Ley 10.973) y sellado (Provincia de Buenos Aires). |
-| Rentabilidad | Cuánto rinde una propiedad por año y en cuántos años se recupera. |
-| Contratos guardados | Guarda contratos de alquiler en el teléfono y los ordena por el próximo aumento. Los de los próximos 30 días aparecen en el inicio. |
+| Ajuste de alquiler | Aumento por IPC (INDEC) o ICL (BCRA): cuánto paga hoy, el próximo ajuste, gráfico y cronograma con la cuenta de cada período. |
+| Así le llega | Vista previa del aviso para WhatsApp, con saludo opcional, y el PDF. La usan todas las calculadoras. |
+| Contratos guardados | Guarda contratos en el teléfono y los ordena por el próximo aumento. Los de los próximos 30 días aparecen en el inicio. |
+| Gastos de ingreso | Lo que pone el inquilino para entrar: depósito, honorarios (Ley 10.973) y sellos de Provincia. |
+
+**Ventas**
+
+| Pantalla | Qué resuelve |
+| --- | --- |
 | Tasación rápida | Valor sugerido y rango con 3 a 5 comparables (m² homologado). Informe PDF para el dueño. |
-| Descripción de aviso | Título y texto para el portal armados con una plantilla, sin conexión. |
+| Crédito hipotecario UVA | Primera cuota, ingreso que pide el banco, ahorro necesario y hasta cuánto puede comprar con su ingreso. |
+| Gastos de compraventa | Cuánto pone el comprador y cuánto le queda al vendedor (comisiones, escribano, sellos). |
+| Descripción de aviso | Título y texto para el portal armados con una plantilla. |
+
+**Tus números y ayuda**
+
+| Pantalla | Qué resuelve |
+| --- | --- |
+| Rentabilidad | Cuánto rinde una propiedad por año y en cuántos años se recupera. |
+| Mi comisión | Cuánto le queda al broker de una operación, después de repartir e impuestos. |
+| Glosario | IPC, ICL, sellos, UVA, m² homologado y más, explicados en simple. |
 | Mis datos | Nombre, inmobiliaria, matrícula y teléfono: firman cada WhatsApp y PDF. |
-| Gastos de compraventa | Cuánto pone el comprador y cuánto le queda al vendedor (comisiones, escribano, sellos PBA). |
 
 ## Cómo correrla
 

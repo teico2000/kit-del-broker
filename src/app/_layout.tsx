@@ -36,15 +36,20 @@ export default function Layout() {
             contentStyle: { backgroundColor: color.papel },
           }}
         >
-          <Stack.Screen name="index" options={{ title: 'Kit del broker' }} />
+          <Stack.Screen name="index" options={{ title: 'Kit del broker', headerShown: false }} />
           <Stack.Screen name="alquiler" options={{ title: 'Ajuste de alquiler' }} />
-          <Stack.Screen name="gastos" options={{ title: 'Gastos de ingreso' }} />
-          <Stack.Screen name="rentabilidad" options={{ title: 'Rentabilidad' }} />
-          <Stack.Screen name="perfil" options={{ title: 'Mis datos' }} />
+          <Stack.Screen name="cronograma" options={{ title: 'Cronograma' }} />
+          <Stack.Screen name="mandar" options={{ title: 'Mandar el aviso' }} />
           <Stack.Screen name="contratos" options={{ title: 'Contratos guardados' }} />
+          <Stack.Screen name="gastos" options={{ title: 'Gastos de ingreso' }} />
           <Stack.Screen name="tasacion" options={{ title: 'Tasación rápida' }} />
-          <Stack.Screen name="descripcion" options={{ title: 'Descripción de aviso' }} />
+          <Stack.Screen name="credito" options={{ title: 'Crédito hipotecario UVA' }} />
           <Stack.Screen name="compra" options={{ title: 'Gastos de compraventa' }} />
+          <Stack.Screen name="descripcion" options={{ title: 'Descripción de aviso' }} />
+          <Stack.Screen name="rentabilidad" options={{ title: 'Rentabilidad' }} />
+          <Stack.Screen name="comision" options={{ title: 'Mi comisión' }} />
+          <Stack.Screen name="glosario" options={{ title: 'Glosario' }} />
+          <Stack.Screen name="perfil" options={{ title: 'Mis datos' }} />
         </Stack>
       )}
     </SafeAreaProvider>

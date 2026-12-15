@@ -70,3 +70,9 @@ export const nombreMesCorto = (mes: Mes): string => {
   const [a, m] = mes.split('-').map(Number) as [number, number];
   return `${MESES_CORTOS[m - 1] ?? mes} ${a}`;
 };
+
+/** "1 de marzo de 2026" a partir de "AAAA-MM-DD". */
+export function fechaLarga(iso: string): string {
+  const p = partesFecha(iso);
+  return p ? `${p[2]} de ${MESES_LARGOS[p[1] - 1]} de ${p[0]}` : iso;
+}

@@ -9,3 +9,20 @@ export function numeroDeTexto(texto: string): number | null {
   if (!/^\d+(\.\d+)?$/.test(normal)) return null;
   return Number(normal);
 }
+
+/** Formatea un monto mientras se escribe: "1250000" → "1.250.000"; respeta una coma decimal ("2,5"). */
+export function formatearMonto(texto: string, decimales = true): string {
+  const limpio = texto.replace(/[^\d,]/g, '');
+  const [entera, ...resto] = limpio.split(',');
+  const miles = (entera ?? '').replace(/^0+(?=\d)/, '').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  if (!decimales || resto.length === 0) return miles;
+  return `${miles || '0'},${resto.join('').slice(0, 2)}`;
+}
+
+/** Máscara de fecha: "01032026" → "01/03/2026" mientras se escribe. */
+export function mascaraFecha(texto: string): string {
+  const d = texto.replace(/\D/g, '').slice(0, 8);
+  if (d.length <= 2) return d;
+  if (d.length <= 4) return `${d.slice(0, 2)}/${d.slice(2)}`;
+  return `${d.slice(0, 2)}/${d.slice(2, 4)}/${d.slice(4)}`;
+}

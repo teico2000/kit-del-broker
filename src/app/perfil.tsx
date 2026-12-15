@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
 import { espacio, tipo } from '../components/theme';
 import { Aviso, BarraInferior, Boton, Campo, Cargando, Contenido, Tarjeta } from '../components/ui';
+import { Encabezado } from '../features/kit/piezas';
 import { usePerfil } from '../features/kit/usePerfil';
 import { firma, type Perfil } from '../lib/kit/perfil';
 
@@ -15,7 +16,7 @@ function Formulario({ inicial, onGuardar }: { inicial: Perfil; onGuardar: (p: Pe
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: espacio.m, paddingBottom: espacio.xxxl }}>
         <Contenido style={{ gap: espacio.xl }}>
-          <Text style={tipo.secundario}>Van al pie de cada aviso por WhatsApp y de cada PDF. Se guardan solo en este teléfono: no hay cuenta ni servidor.</Text>
+          <Encabezado antes="Tu firma, " acento="en cada aviso" bajada="Va al pie de cada WhatsApp y de cada PDF. Se guarda solo en este teléfono: no hay cuenta ni servidor." />
           <Campo etiqueta="Tu nombre" placeholder="Ej.: Ana Pérez" value={p.nombre} onChangeText={campo('nombre')} maxLength={120} />
           <Campo etiqueta="Inmobiliaria" opcional placeholder="Ej.: Propiedades Sur" value={p.inmobiliaria} onChangeText={campo('inmobiliaria')} maxLength={120} />
           <View style={{ flexDirection: 'row', gap: espacio.m }}>

@@ -1,74 +1,102 @@
 import { useMemo, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
-import { espacio, tipo } from '../components/theme';
-import { Aviso, BarraInferior, Boton, Campo, Contenido, Segmentado, Tarjeta } from '../components/ui';
-import { Cifra, mandarPorWhatsapp } from '../features/kit/piezas';
+import { color, espacio, fuente, radio, tipo } from '../components/theme';
+import { Campo, Contador, Contenido, Pildora, Segmentado, Tarjeta } from '../components/ui';
+import { AccionesDeAviso, CampoMonto, Encabezado, Nota } from '../features/kit/piezas';
 import { usePerfil } from '../features/kit/usePerfil';
 import { precio } from '../lib/formato';
+import { htmlRentabilidad, textoAvisoRentabilidad } from '../lib/kit/aviso';
 import { numeroDeTexto } from '../lib/kit/entrada';
-import { rentabilidad } from '../lib/kit/rentabilidad';
+import { rentabilidad, type DatosRentabilidad } from '../lib/kit/rentabilidad';
 
 const MONEDAS = [{ valor: 'USD' as const, texto: 'USD' }, { valor: 'ARS' as const, texto: '$ ARS' }];
 const p1 = (n: number) => `${n.toLocaleString('es-AR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %`;
+const TOPE_ANIOS = 30;
+
+function Mini({ etiqueta, valor, nota }: { etiqueta: string; valor: string; nota: string }) {
+  return (
+    <View style={{ flex: 1, backgroundColor: color.papel, borderRadius: radio.m, padding: espacio.m, gap: 2 }}>
+      <Text style={[tipo.secundario, { fontSize: 12 }]}>{etiqueta}</Text>
+      <Text style={tipo.numero}>{valor}</Text>
+      <Text style={[tipo.secundario, { fontSize: 12 }]}>{nota}</Text>
+    </View>
+  );
+}
+
+/** Barra de 0 a 30 años: dónde cae el recupero de la inversión. */
+function BarraRecupero({ anios }: { anios: number | null }) {
+  const pct = anios === null ? 100 : Math.min(100, (anios / TOPE_ANIOS) * 100);
+  return (
+    <View style={{ gap: espacio.xs }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <View style={{ height: 8, borderRadius: 4, backgroundColor: color.hundido, overflow: 'hidden' }}>
+        <View style={{ width: `${pct}%`, height: '100%', borderRadius: 4, backgroundColor: anios === null || anios > TOPE_ANIOS ? color.terracota400 : color.info }} />
+      </View>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+        {['0', '10 años', '20 años', '30'].map((t) => <Text key={t} style={{ fontFamily: fuente.texto, fontSize: 10, color: color.tinta500 }}>{t}</Text>)}
+      </View>
+    </View>
+  );
+}
 
 export default function Rentabilidad() {
   const [moneda, setMoneda] = useState<'USD' | 'ARS'>('USD');
+  const [referencia, setReferencia] = useState('');
   const [compra, setCompra] = useState('');
   const [alquiler, setAlquiler] = useState('');
-  const [vacios, setVacios] = useState('1');
+  const [vacios, setVacios] = useState<number | null>(1);
   const [gastos, setGastos] = useState('');
   const { firma } = usePerfil();
 
-  const r = useMemo(() => {
+  const datos: DatosRentabilidad | null = useMemo(() => {
     const c = numeroDeTexto(compra);
     const a = numeroDeTexto(alquiler);
     if (c === null || a === null) return null;
-    return rentabilidad({ precioCompra: c, alquilerMensual: a, mesesVacios: numeroDeTexto(vacios) ?? 0, gastosAnuales: numeroDeTexto(gastos) ?? 0 });
+    return { precioCompra: c, alquilerMensual: a, mesesVacios: vacios ?? 0, gastosAnuales: numeroDeTexto(gastos) ?? 0 };
   }, [compra, alquiler, vacios, gastos]);
+  const r = datos ? rentabilidad(datos) : null;
+  const ref = { referencia, quien: firma };
 
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: espacio.m, paddingBottom: espacio.xxxl }}>
         <Contenido style={{ gap: espacio.xl }}>
-          <Text style={tipo.secundario}>Poné todo en la misma moneda: el precio, el alquiler y los gastos.</Text>
+          <Encabezado antes="¿Cuánto " acento="rinde" despues=" por año?" tono="info" bajada="Todo en la misma moneda: precio, alquiler y gastos." />
           <Segmentado opciones={MONEDAS} valor={moneda} onCambio={setMoneda} />
-          <Campo etiqueta="Precio de compra" icono="home" keyboardType="numeric" placeholder="120.000" value={compra} onChangeText={setCompra} />
-          <Campo etiqueta="Alquiler mensual" icono="dollar-sign" keyboardType="numeric" placeholder="700" value={alquiler} onChangeText={setAlquiler} />
           <View style={{ flexDirection: 'row', gap: espacio.m }}>
-            <View style={{ flex: 1 }}><Campo etiqueta="Meses vacía al año" keyboardType="numeric" value={vacios} onChangeText={setVacios} /></View>
-            <View style={{ flex: 1 }}><Campo etiqueta="Gastos al año" opcional keyboardType="numeric" placeholder="Impuestos, arreglos" value={gastos} onChangeText={setGastos} /></View>
+            <View style={{ flex: 1 }}><CampoMonto etiqueta="Precio de compra" moneda={moneda} placeholder="120.000" value={compra} onChangeText={setCompra} /></View>
+            <View style={{ flex: 1 }}><CampoMonto etiqueta="Alquiler por mes" moneda={moneda} placeholder="700" value={alquiler} onChangeText={setAlquiler} /></View>
           </View>
+          <Tarjeta style={{ gap: 0, paddingVertical: espacio.xs }}>
+            <Contador etiqueta="Meses vacía al año" valor={vacios} onCambio={setVacios} maximo={12} />
+          </Tarjeta>
+          <CampoMonto etiqueta="Gastos al año" opcional moneda={moneda} placeholder="Impuestos, arreglos" value={gastos} onChangeText={setGastos} />
+          <Campo etiqueta="Propiedad" opcional placeholder="Ej.: Corrientes 1234, 3° B" value={referencia} onChangeText={setReferencia} />
 
           {r && (
-            <View style={{ gap: espacio.l }}>
-              <Tarjeta style={{ gap: espacio.l }}>
-                <Cifra etiqueta="Rentabilidad neta anual" valor={p1(r.netaPct)} nota={`Bruta: ${p1(r.brutaPct)}`} destacada />
-                <Cifra etiqueta="Ingreso neto por año" valor={precio(moneda, r.ingresoNetoAnual)} nota={`Bruto: ${precio(moneda, r.ingresoBrutoAnual)}`} />
-                <Cifra etiqueta="Se recupera en" valor={r.anosDeRecupero === null ? 'No se recupera' : `${r.anosDeRecupero.toLocaleString('es-AR', { maximumFractionDigits: 1 })} años`} />
-              </Tarjeta>
-              <Aviso tono="info" texto="No incluye inflación, impuestos a las ganancias ni la suba o baja del valor de la propiedad." />
-            </View>
+            <Tarjeta style={{ gap: espacio.l }}>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' }}>
+                <View style={{ gap: 2 }}>
+                  <Text style={tipo.etiqueta}>Rentabilidad neta anual</Text>
+                  <Text style={[tipo.hero, { color: r.netaPct > 0 ? color.pino700 : color.terracota600 }]}>{p1(r.netaPct)}</Text>
+                </View>
+                <Pildora texto={`Bruta ${p1(r.brutaPct)}`} tono="neutro" />
+              </View>
+              <View style={{ flexDirection: 'row', gap: espacio.m }}>
+                <Mini etiqueta="Ingreso neto por año" valor={precio(moneda, r.ingresoNetoAnual)} nota={`Bruto: ${precio(moneda, r.ingresoBrutoAnual)}`} />
+                <Mini etiqueta="Se recupera en" valor={r.anosDeRecupero === null ? 'Nunca' : `${r.anosDeRecupero.toLocaleString('es-AR', { maximumFractionDigits: 1 })} años`} nota="Sin contar la inflación" />
+              </View>
+              <BarraRecupero anios={r.anosDeRecupero} />
+              <Nota texto="No incluye inflación, impuestos a las ganancias ni la suba o baja del valor de la propiedad." />
+            </Tarjeta>
           )}
         </Contenido>
       </ScrollView>
-      <BarraInferior>
-        <Boton
-          titulo="Mandar por WhatsApp"
-          icono="message-circle"
-          deshabilitado={!r}
-          onPress={() => {
-            if (!r) return;
-            void mandarPorWhatsapp([
-              '*Rentabilidad estimada*',
-              `Precio: ${precio(moneda, numeroDeTexto(compra) ?? 0)} · Alquiler: ${precio(moneda, numeroDeTexto(alquiler) ?? 0)} por mes`,
-              `Neta anual: *${p1(r.netaPct)}* (bruta ${p1(r.brutaPct)})`,
-              r.anosDeRecupero === null ? '' : `Se recupera en ${r.anosDeRecupero.toLocaleString('es-AR', { maximumFractionDigits: 1 })} años`,
-              firma ? `\n— ${firma}` : '',
-            ].filter(Boolean).join('\n')).catch(() => undefined);
-          }}
-          style={{ flex: 1 }}
-        />
-      </BarraInferior>
+      <AccionesDeAviso
+        deshabilitado={!r || !datos}
+        texto={r && datos ? textoAvisoRentabilidad(datos, r, moneda, ref) : ''}
+        html={r && datos ? htmlRentabilidad(datos, r, moneda, ref) : ''}
+        archivo="Rentabilidad.pdf"
+      />
     </KeyboardAvoidingView>
   );
 }

@@ -138,7 +138,7 @@ export function calcularCronograma(d: DatosAjuste): Cronograma {
     fechaPrevia = fecha;
   });
 
-  if (periodos.some((p) => p.estado === 'proyectado')) avisos.push('Los períodos marcados "proyectado" usan el supuesto de variación mensual: son una estimación, no el monto final.');
+  if (periodos.some((p) => p.estado === 'proyectado')) avisos.push('Los montos marcados como estimados completan los meses sin índice con una variación supuesta: se confirman cuando sale el dato oficial.');
   if (periodos.some((p) => p.estado === 'pendiente')) avisos.push(d.indice === 'ICL' && !d.indices.icl.length
     ? 'Esta versión no tiene valores del ICL cargados. Hay que actualizar los índices.'
     : 'Hay períodos que no se pueden calcular porque faltan datos del índice. Podés cargar un supuesto mensual para estimarlos.');

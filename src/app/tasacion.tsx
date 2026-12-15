@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
-import { color, espacio, tipo } from '../components/theme';
+import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
+import { color, espacio } from '../components/theme';
 import { Aviso, Boton, Campo, Contenido, Segmentado, Tarjeta, TituloSeccion } from '../components/ui';
-import { AccionesDeAviso, Cifra } from '../features/kit/piezas';
+import { AccionesDeAviso, CampoMonto, CampoPorcentaje, CifraOscura, Encabezado, Nota, TarjetaOscura } from '../features/kit/piezas';
 import { usePerfil } from '../features/kit/usePerfil';
 import { precio } from '../lib/formato';
 import { htmlTasacion, textoAvisoTasacion } from '../lib/kit/aviso';
@@ -23,15 +23,15 @@ function ajusteDeTexto(t: string): number {
   return n === null ? 0 : negativo ? -n : n;
 }
 
-function FilaComparable({ f, numero, onCambio, onQuitar }: { f: Fila; numero: number; onCambio: (f: Fila) => void; onQuitar?: () => void }) {
+function FilaComparable({ f, numero, moneda, onCambio, onQuitar }: { f: Fila; numero: number; moneda: 'USD' | 'ARS'; onCambio: (f: Fila) => void; onQuitar?: () => void }) {
   return (
     <Tarjeta style={{ gap: espacio.m }}>
       <TituloSeccion titulo={`Comparable ${numero}`} accion={onQuitar ? { titulo: 'Quitar', onPress: onQuitar } : undefined} />
       <Segmentado opciones={TIPOS} valor={f.tipo} onCambio={(tipo) => onCambio({ ...f, tipo })} />
       <Campo etiqueta="Dirección o link" opcional placeholder="Ej.: Moreno 850, 2° A" value={f.referencia} onChangeText={(referencia) => onCambio({ ...f, referencia })} />
       <View style={{ flexDirection: 'row', gap: espacio.m }}>
-        <View style={{ flex: 3 }}><Campo etiqueta="Precio" keyboardType="numeric" placeholder="95.000" value={f.precio} onChangeText={(precio) => onCambio({ ...f, precio })} /></View>
-        <View style={{ flex: 2 }}><Campo etiqueta="m²" keyboardType="numeric" placeholder="60" value={f.metros} onChangeText={(metros) => onCambio({ ...f, metros })} /></View>
+        <View style={{ flex: 3 }}><CampoMonto etiqueta="Precio" moneda={moneda} placeholder="95.000" value={f.precio} onChangeText={(precio) => onCambio({ ...f, precio })} /></View>
+        <View style={{ flex: 2 }}><CampoMonto etiqueta="m²" moneda={null} placeholder="60" value={f.metros} onChangeText={(metros) => onCambio({ ...f, metros })} /></View>
       </View>
       <Campo etiqueta="Ajuste (%)" opcional keyboardType="numbers-and-punctuation" placeholder="Ej.: -10 si está mejor que la tuya" value={f.ajuste} onChangeText={(ajuste) => onCambio({ ...f, ajuste })} />
     </Tarjeta>
@@ -69,20 +69,17 @@ export default function Tasacion() {
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: espacio.m, paddingBottom: espacio.xxxl }}>
         <Contenido style={{ gap: espacio.xl }}>
-          <Text style={tipo.secundario}>Cargá la propiedad y entre 3 y 5 parecidas de la zona. Todos los precios en la misma moneda.</Text>
+          <Encabezado antes="¿Cuánto " acento="vale" despues="?" bajada="Cargá la propiedad y entre 3 y 5 parecidas de la zona. Todos los precios en la misma moneda." />
           <Segmentado opciones={MONEDAS} valor={moneda} onCambio={setMoneda} />
           <Campo etiqueta="Propiedad a tasar" opcional placeholder="Ej.: Corrientes 1234, 3° B" value={referencia} onChangeText={setReferencia} />
           <View style={{ flexDirection: 'row', gap: espacio.m }}>
-            <View style={{ flex: 1 }}><Campo etiqueta="Superficie (m²)" keyboardType="numeric" placeholder="65" value={metros} onChangeText={setMetros} /></View>
-            <View style={{ flex: 1 }}><Campo etiqueta="Pide el dueño" opcional keyboardType="numeric" placeholder="110.000" value={pide} onChangeText={setPide} /></View>
+            <View style={{ flex: 1 }}><CampoMonto etiqueta="Superficie (m²)" moneda={null} placeholder="65" value={metros} onChangeText={setMetros} /></View>
+            <View style={{ flex: 1 }}><CampoMonto etiqueta="Pide el dueño" opcional moneda={moneda} placeholder="110.000" value={pide} onChangeText={setPide} /></View>
           </View>
-          <View style={{ gap: espacio.s }}>
-            <Campo etiqueta="Descuento por negociación (%)" keyboardType="numeric" value={negociacion} onChangeText={setNegociacion} />
-            <Text style={tipo.secundario}>Se descuenta a las publicadas, porque se suelen cerrar por debajo de lo que piden.</Text>
-          </View>
+          <CampoPorcentaje etiqueta="Descuento por negociación" value={negociacion} onChangeText={setNegociacion} ayuda="Se descuenta a las publicadas: se suelen cerrar por debajo de lo que piden." />
 
           {filas.map((f, i) => (
-            <FilaComparable key={f.id} f={f} numero={i + 1} onCambio={cambiar} onQuitar={filas.length > MINIMO_COMPARABLES ? () => setFilas((fs) => fs.filter((x) => x.id !== f.id)) : undefined} />
+            <FilaComparable key={f.id} f={f} numero={i + 1} moneda={moneda} onCambio={cambiar} onQuitar={filas.length > MINIMO_COMPARABLES ? () => setFilas((fs) => fs.filter((x) => x.id !== f.id)) : undefined} />
           ))}
           {filas.length < MAXIMO && (
             <Boton titulo="Sumar comparable" icono="plus" variante="secundario" onPress={() => setFilas((fs) => [...fs, filaVacia(Math.max(...fs.map((x) => x.id)) + 1)])} />
@@ -90,13 +87,14 @@ export default function Tasacion() {
 
           {r && m !== null && (
             <View style={{ gap: espacio.l }}>
-              <Tarjeta style={{ gap: espacio.l }}>
-                <Cifra etiqueta="Valor sugerido" valor={precio(moneda, r.sugerido)} nota={`Rango: ${precio(moneda, r.minimo)} a ${precio(moneda, r.maximo)}`} destacada />
-                <Cifra etiqueta="Valor por m² de referencia" valor={precio(moneda, r.m2Mediana)} nota={`Mediana de ${r.comparables.length} comparables · promedio ${precio(moneda, r.m2Promedio)}`} />
-              </Tarjeta>
+              <TarjetaOscura>
+                <CifraOscura grande etiqueta="Valor sugerido" valor={precio(moneda, r.sugerido)} nota={`Rango: ${precio(moneda, r.minimo)} a ${precio(moneda, r.maximo)}`} />
+                <View style={{ height: 1, backgroundColor: color.pino700 }} />
+                <CifraOscura etiqueta="Valor por m² de referencia" valor={precio(moneda, r.m2Mediana)} nota={`Mediana de ${r.comparables.length} comparables · promedio ${precio(moneda, r.m2Promedio)}`} />
+              </TarjetaOscura>
               {veredicto && <Aviso tono={veredicto.tono} texto={veredicto.texto} />}
               {r.avisos.map((a) => <Aviso key={a} tono="advertencia" texto={a} />)}
-              <Text style={[tipo.secundario, { color: color.tinta500 }]}>Tasación orientativa por comparables. No reemplaza una tasación firmada por un martillero.</Text>
+              <Nota texto="Tasación orientativa por comparables. No reemplaza una tasación firmada por un martillero." />
             </View>
           )}
         </Contenido>

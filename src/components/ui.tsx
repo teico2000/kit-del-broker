@@ -109,7 +109,7 @@ export function AccionRapida({ icono, titulo, onPress, deshabilitado = false }: 
 }
 
 /** Campo de texto: etiqueta chica arriba, valor grande, error debajo. */
-export function Campo({ etiqueta, error, icono, opcional = false, sinEtiqueta = false, derecha, entradaRef, ...props }: TextInputProps & {
+export function Campo({ etiqueta, error, icono, opcional = false, sinEtiqueta = false, derecha, prefijo, ayuda, grande = false, entradaRef, ...props }: TextInputProps & {
   /** Para pasar el foco a este campo desde otro ("Siguiente" en el teclado). */
   entradaRef?: Ref<ComponentRef<typeof TextInput>>;
   etiqueta: string; error?: string; icono?: NombreIcono; opcional?: boolean;
@@ -117,6 +117,12 @@ export function Campo({ etiqueta, error, icono, opcional = false, sinEtiqueta = 
   sinEtiqueta?: boolean;
   /** Algo al final del campo, como "Mostrar" en una contraseña. */
   derecha?: ReactNode;
+  /** Texto fijo antes del valor, como "$" o "USD". */
+  prefijo?: string;
+  /** Aclaración chica debajo del campo. */
+  ayuda?: string;
+  /** Valor en la tipografía de títulos: para el monto principal de una cuenta. */
+  grande?: boolean;
 }) {
   const [enfocado, setEnfocado] = useState(false);
   return (
@@ -135,11 +141,12 @@ export function Campo({ etiqueta, error, icono, opcional = false, sinEtiqueta = 
         !!error && { borderColor: color.peligro },
       ]}>
         {icono && <Feather name={icono} size={18} color={enfocado ? color.pino700 : color.tinta400} style={props.multiline ? { marginTop: 2 } : undefined} />}
+        {!!prefijo && <Text style={[estilos.inputTexto, { flex: 0, color: color.tinta500 }, grande && estilos.inputGrande]}>{prefijo}</Text>}
         <TextInput
           ref={entradaRef}
           accessibilityLabel={etiqueta}
           placeholderTextColor={color.tinta400}
-          style={[estilos.inputTexto, props.multiline && { textAlignVertical: 'top', minHeight: 96 }]}
+          style={[estilos.inputTexto, grande && estilos.inputGrande, props.multiline && { textAlignVertical: 'top', minHeight: 96 }]}
           {...props}
           onFocus={(e) => { setEnfocado(true); props.onFocus?.(e); }}
           onBlur={(e) => { setEnfocado(false); props.onBlur?.(e); }}
@@ -147,6 +154,7 @@ export function Campo({ etiqueta, error, icono, opcional = false, sinEtiqueta = 
         {derecha}
       </View>
       {!!error && <Text style={[tipo.secundario, { color: color.peligro }]}>{error}</Text>}
+      {!error && !!ayuda && <Text style={tipo.secundario}>{ayuda}</Text>}
     </View>
   );
 }
@@ -489,7 +497,9 @@ export const estilos = StyleSheet.create({
   boton: { minHeight: 56, paddingHorizontal: espacio.xl, borderRadius: radio.m, flexDirection: 'row', gap: espacio.s, alignItems: 'center', justifyContent: 'center' },
   botonTexto: { fontFamily: fuente.semibold, fontSize: 16 },
   input: { flexDirection: 'row', alignItems: 'center', gap: espacio.m, minHeight: 56, paddingHorizontal: espacio.l, backgroundColor: color.superficie, borderWidth: 1, borderColor: color.lineaFuerte, borderRadius: radio.m },
-  inputTexto: { flex: 1, fontFamily: fuente.texto, fontSize: 16, color: color.tinta, paddingVertical: espacio.m },
+  // En web, el borde del campo ya marca el foco: sin el recuadro del navegador.
+  inputTexto: { flex: 1, fontFamily: fuente.texto, fontSize: 16, color: color.tinta, paddingVertical: espacio.m, outlineWidth: 0, minWidth: 0 },
+  inputGrande: { fontFamily: fuente.display, fontSize: 22 },
   tarjeta: { backgroundColor: color.superficie, borderRadius: radio.l, padding: espacio.l, gap: espacio.m, ...sombra.tarjeta },
   barra: { backgroundColor: color.superficie, paddingTop: espacio.m, paddingHorizontal: espacio.xl, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: color.lineaFuerte },
   segmentado: { flexDirection: 'row', backgroundColor: color.hundido, borderRadius: radio.m, padding: espacio.xs },
