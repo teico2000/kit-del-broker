@@ -40,6 +40,8 @@ export default function Layout() {
           <Stack.Screen name="alquiler" options={{ title: 'Ajuste de alquiler' }} />
           <Stack.Screen name="gastos" options={{ title: 'Gastos de ingreso' }} />
           <Stack.Screen name="rentabilidad" options={{ title: 'Rentabilidad' }} />
+          <Stack.Screen name="tasacion" options={{ title: 'Tasación rápida' }} />
+          <Stack.Screen name="compra" options={{ title: 'Gastos de compraventa' }} />
         </Stack>
       )}
     </SafeAreaProvider>

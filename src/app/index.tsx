@@ -22,6 +22,8 @@ export default function KitInicio() {
           <FilaAccion icono="trending-up" titulo="Ajuste de alquiler" detalle="Por IPC o ICL, con proyección y cronograma" onPress={() => router.push('/alquiler')} />
           <FilaAccion icono="log-in" titulo="Gastos de ingreso" detalle="Qué tiene que poner el inquilino para entrar" onPress={() => router.push('/gastos')} />
           <FilaAccion icono="percent" titulo="Rentabilidad" detalle="Cuánto rinde una propiedad por año" onPress={() => router.push('/rentabilidad')} />
+          <FilaAccion icono="bar-chart-2" titulo="Tasación rápida" detalle="Valor por m² con propiedades parecidas, en PDF" onPress={() => router.push('/tasacion')} />
+          <FilaAccion icono="file-text" titulo="Gastos de compraventa" detalle="Cuánto pone el comprador y cuánto le queda al vendedor" onPress={() => router.push('/compra')} />
         </View>
 
         <View style={{ gap: espacio.s }}>

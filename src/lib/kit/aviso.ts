@@ -3,10 +3,12 @@
 import { escapar, precio } from '../formato.ts';
 import type { Cronograma, Periodo } from './ajuste.ts';
 import { fechaATexto } from './fechas.ts';
+import type { ResultadoCompra } from './compra.ts';
 import type { LineaGasto } from './gastos.ts';
+import { veredictoPrecio, type ResultadoTasacion } from './tasacion.ts';
 
 const pesos = (n: number | null) => (n === null ? 'a calcular' : precio('ARS', n));
-const pct = (n: number) => `${n >= 0 ? '+' : ''}${n.toLocaleString('es-AR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %`;
+export const pct = (n: number) => `${n >= 0 ? '+' : ''}${n.toLocaleString('es-AR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %`;
 const marca = (p: Periodo) => (p.estado === 'proyectado' ? ' (estimado)' : '');
 
 export type Referencia = { referencia?: string; quien?: string };
@@ -58,7 +60,7 @@ const ESTILO = `
   .pie { margin-top: 18pt; color: #6E6860; font-size: 9pt; }
 `;
 
-const documento = (cuerpo: string) => `<!doctype html><html lang="es"><head><meta charset="utf-8"><style>${ESTILO}</style></head><body>${cuerpo}</body></html>`;
+export const documento = (cuerpo: string) => `<!doctype html><html lang="es"><head><meta charset="utf-8"><style>${ESTILO}</style></head><body>${cuerpo}</body></html>`;
 
 /** Cronograma completo, con el detalle de cada ajuste, para pasar a PDF. */
 export function htmlAjuste(c: Cronograma, ref: Referencia = {}): string {
@@ -87,4 +89,62 @@ export function htmlGastos(lineas: LineaGasto[], total: number, ref: Referencia 
     <div class="caja">Total para entrar<b>${escapar(precio('ARS', total))}</b></div>
     <table><tr><th>Concepto</th><th>Detalle</th><th class="num">Monto</th></tr>${filas}</table>
     <div class="pie">${ref.quien ? `${escapar(ref.quien)} · ` : ''}Estimación orientativa: los porcentajes pueden variar según la jurisdicción y la inmobiliaria.</div>`);
+}
+
+const m2Texto = (moneda: string, n: number) => `${precio(moneda, n)}/m²`;
+
+/** Resumen para WhatsApp: valor sugerido, rango y de dónde sale. */
+export function textoAvisoTasacion(r: ResultadoTasacion, moneda: string, metros: number, ref: Referencia = {}): string {
+  const l: string[] = [`*Tasación orientativa*${ref.referencia ? ` · ${ref.referencia.trim()}` : ''}`, ''];
+  l.push(`Valor sugerido: *${precio(moneda, r.sugerido)}*`);
+  l.push(`Rango: ${precio(moneda, r.minimo)} a ${precio(moneda, r.maximo)}`);
+  l.push(`Base: ${m2Texto(moneda, r.m2Mediana)} × ${metros.toLocaleString('es-AR')} m², con ${r.comparables.length} propiedades parecidas.`);
+  const v = veredictoPrecio(r.diferenciaPct);
+  if (v) l.push('', v.texto);
+  if (ref.quien) l.push('', `— ${ref.quien}`);
+  return l.join('\n');
+}
+
+/** Informe de tasación para el propietario, para pasar a PDF. */
+export function htmlTasacion(r: ResultadoTasacion, moneda: string, metros: number, negociacionPct: number, ref: Referencia = {}): string {
+  const filas = r.comparables.map((c, i) => `<tr>
+    <td>${i + 1}</td><td>${escapar(c.referencia.trim() || '—')}</td><td>${c.publicada ? 'Publicada' : 'Vendida'}</td>
+    <td class="num">${escapar(precio(moneda, c.precio))}</td><td class="num">${c.metros.toLocaleString('es-AR')}</td>
+    <td class="num">${escapar(m2Texto(moneda, c.m2))}</td><td class="num">${c.ajustePct ? escapar(pct(c.ajustePct)) : ''}</td>
+    <td class="num">${escapar(m2Texto(moneda, c.m2Homologado))}</td></tr>`).join('');
+  const v = veredictoPrecio(r.diferenciaPct);
+  return documento(`
+    <div class="marca">PropiedadLibre · Kit del broker</div>
+    <h1>Tasación orientativa</h1>
+    <div class="ref">${escapar(ref.referencia?.trim() || '')}${ref.referencia ? ' · ' : ''}${metros.toLocaleString('es-AR')} m²</div>
+    <div class="caja">Valor sugerido<b>${escapar(precio(moneda, r.sugerido))}</b>Rango: ${escapar(precio(moneda, r.minimo))} a ${escapar(precio(moneda, r.maximo))}</div>
+    ${v ? `<div class="nota">${escapar(v.texto)}</div>` : ''}
+    <table><tr><th>#</th><th>Propiedad</th><th>Tipo</th><th class="num">Precio</th><th class="num">m²</th><th class="num">Por m²</th><th class="num">Ajuste</th><th class="num">Homologado</th></tr>${filas}</table>
+    <div class="nota">Valor por m² de referencia (mediana): ${escapar(m2Texto(moneda, r.m2Mediana))}. A las publicadas se les descontó ${negociacionPct.toLocaleString('es-AR')} % de negociación.</div>
+    ${r.avisos.map((a) => `<div class="nota">${escapar(a)}</div>`).join('')}
+    <div class="pie">${ref.quien ? `${escapar(ref.quien)} · ` : ''}Tasación orientativa por comparables, sin inspección técnica. No reemplaza una tasación profesional firmada por un martillero.</div>`);
+}
+
+/** Resumen de gastos de compraventa para WhatsApp. */
+export function textoAvisoCompra(r: ResultadoCompra, moneda: string, precioVenta: number, ref: Referencia = {}): string {
+  const l: string[] = [`*Gastos de compraventa*${ref.referencia ? ` · ${ref.referencia.trim()}` : ''}`, `Precio: ${precio(moneda, precioVenta)}`, '', '*Comprador*'];
+  for (const x of r.comprador.lineas) l.push(`• ${x.concepto} (${x.detalle}): ${precio(moneda, x.monto)}`);
+  l.push(`Total a poner: *${precio(moneda, r.comprador.total)}*`, '', '*Vendedor*');
+  for (const x of r.vendedor.lineas) l.push(`• ${x.concepto} (${x.detalle}): ${precio(moneda, x.monto)}`);
+  l.push(`Le queda: *${precio(moneda, r.vendedor.neto)}*`);
+  if (ref.quien) l.push('', `— ${ref.quien}`);
+  return l.join('\n');
+}
+
+export function htmlCompra(r: ResultadoCompra, moneda: string, precioVenta: number, ref: Referencia = {}): string {
+  const tabla = (lineas: LineaGasto[]) => `<table><tr><th>Concepto</th><th>Detalle</th><th class="num">Monto</th></tr>${lineas.map((x) => `<tr><td>${escapar(x.concepto)}</td><td>${escapar(x.detalle)}</td><td class="num">${escapar(precio(moneda, x.monto))}</td></tr>`).join('')}</table>`;
+  return documento(`
+    <div class="marca">PropiedadLibre · Kit del broker</div>
+    <h1>Gastos de compraventa</h1>
+    <div class="ref">${escapar(ref.referencia?.trim() || '')}${ref.referencia ? ' · ' : ''}Precio ${escapar(precio(moneda, precioVenta))}</div>
+    <div class="caja">El comprador pone en total<b>${escapar(precio(moneda, r.comprador.total))}</b></div>
+    ${tabla(r.comprador.lineas)}
+    <div class="caja" style="margin-top:14pt">Al vendedor le queda<b>${escapar(precio(moneda, r.vendedor.neto))}</b></div>
+    ${tabla(r.vendedor.lineas)}
+    <div class="pie">${ref.quien ? `${escapar(ref.quien)} · ` : ''}Estimación orientativa para Provincia de Buenos Aires. No incluye hipoteca ni impuestos a la ganancia del vendedor; confirmá con el escribano.</div>`);
 }
