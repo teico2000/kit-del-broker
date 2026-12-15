@@ -1,0 +1,37 @@
+name: APK
+
+# Arma un APK de prueba (release firmado con la clave de debug): sirve para
+# instalar a mano en Android, no para la Play Store. Se baja desde la pestaña
+# Actions, en "Artifacts" de cada corrida.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, 'claude/**']
+
+jobs:
+  apk:
+    name: APK de prueba
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: npm ci
+      - run: npm test
+      - name: Proyecto Android
+        run: npx expo prebuild --platform android --no-install
+      - name: Compilar
+        working-directory: android
+        run: ./gradlew assembleRelease --no-daemon
+      - uses: actions/upload-artifact@v5
+        with:
+          name: kit-del-broker-apk
+          path: android/app/build/outputs/apk/release/app-release.apk
+          retention-days: 30
