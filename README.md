@@ -12,7 +12,7 @@ La explicación completa (qué es, cada cálculo con su fórmula, la arquitectur
 
 ## Instalarla en Android
 
-1. Entrá a [Releases](../../releases/latest) con tu usuario de GitHub (el repo es privado) y bajá el archivo `kit-del-broker-<versión>.apk` desde el teléfono (o pasalo desde la PC).
+1. Entrá a [Releases](../../releases/latest) y bajá el archivo `kit-del-broker-<versión>.apk` desde el teléfono (o pasalo desde la PC).
 2. Abrilo. Si Android lo pide, permití "instalar apps de origen desconocido" para el navegador o el administrador de archivos.
 3. Listo: no pide cuenta ni internet.
 
