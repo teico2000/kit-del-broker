@@ -48,7 +48,7 @@ export function textoAvisoGastos(lineas: LineaGasto[], total: number, ref: Refer
 const ESTILO = `
   @page { margin: 28pt; }
   body { font-family: -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif; color: #1C1A17; font-size: 11pt; line-height: 1.45; }
-  .marca { font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: 9pt; color: #1D4A3F; }
+  .marca { display: flex; align-items: center; gap: 6pt; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: 9pt; color: #1D4A3F; }
   h1 { font-family: Georgia, "Times New Roman", serif; font-size: 22pt; margin: 4pt 0 2pt; }
   .ref { color: #6E6860; margin-bottom: 14pt; }
   .caja { background: #F1F5F2; border-radius: 10pt; padding: 12pt 14pt; margin-bottom: 12pt; }
@@ -62,6 +62,9 @@ const ESTILO = `
   .pie { margin-top: 18pt; color: #6E6860; font-size: 9pt; }
 `;
 
+/** Encabezado de cada PDF: monograma de PropiedadLibre y nombre del Kit. */
+const MARCA = `<div class="marca"><svg class="logo" viewBox="0 0 512 512" width="20" height="20" aria-hidden="true"><rect width="512" height="512" rx="120" fill="#18181B"/><polyline points="98,214 230,120 348,206" fill="none" stroke="#FFF" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/><line x1="155" y1="252" x2="155" y2="420" stroke="#FFF" stroke-width="36" stroke-linecap="round"/><circle cx="214" cy="302" r="62" fill="none" stroke="#FFF" stroke-width="36"/><circle cx="214" cy="302" r="21" fill="#FFC53D"/><line x1="362" y1="216" x2="362" y2="392" stroke="#FFC53D" stroke-width="36" stroke-linecap="round"/></svg><span>PropiedadLibre · Kit del broker</span></div>`;
+
 export const documento = (cuerpo: string) => `<!doctype html><html lang="es"><head><meta charset="utf-8"><style>${ESTILO}</style></head><body>${cuerpo}</body></html>`;
 
 /** Cronograma completo, con el detalle de cada ajuste, para pasar a PDF. */
@@ -72,7 +75,7 @@ export function htmlAjuste(c: Cronograma, ref: Referencia = {}): string {
     <td class="num">${p.aumentoPct === null ? '' : escapar(pct(p.aumentoPct))}</td>
     <td>${p.estado === 'base' ? '' : escapar(p.detalle.slice(-2).join(' · '))}</td></tr>`).join('');
   return documento(`
-    <div class="marca">PropiedadLibre · Kit del broker</div>
+    ${MARCA}
     <h1>Ajuste de alquiler por ${c.indice}</h1>
     <div class="ref">${escapar(ref.referencia?.trim() || '')}</div>
     <div class="caja">Alquiler vigente desde el ${escapar(fechaATexto(c.vigente.desde))}<b>${escapar(pesos(c.vigente.alquiler))}</b></div>
@@ -85,7 +88,7 @@ export function htmlAjuste(c: Cronograma, ref: Referencia = {}): string {
 export function htmlGastos(lineas: LineaGasto[], total: number, ref: Referencia = {}): string {
   const filas = lineas.map((x) => `<tr><td>${escapar(x.concepto)}</td><td>${escapar(x.detalle)}</td><td class="num">${escapar(precio('ARS', x.monto))}</td></tr>`).join('');
   return documento(`
-    <div class="marca">PropiedadLibre · Kit del broker</div>
+    ${MARCA}
     <h1>Gastos de ingreso</h1>
     <div class="ref">${escapar(ref.referencia?.trim() || '')}</div>
     <div class="caja">Total para entrar<b>${escapar(precio('ARS', total))}</b></div>
@@ -116,7 +119,7 @@ export function htmlTasacion(r: ResultadoTasacion, moneda: string, metros: numbe
     <td class="num">${escapar(m2Texto(moneda, c.m2Homologado))}</td></tr>`).join('');
   const v = veredictoPrecio(r.diferenciaPct);
   return documento(`
-    <div class="marca">PropiedadLibre · Kit del broker</div>
+    ${MARCA}
     <h1>Tasación orientativa</h1>
     <div class="ref">${escapar(ref.referencia?.trim() || '')}${ref.referencia ? ' · ' : ''}${metros.toLocaleString('es-AR')} m²</div>
     <div class="caja">Valor sugerido<b>${escapar(precio(moneda, r.sugerido))}</b>Rango: ${escapar(precio(moneda, r.minimo))} a ${escapar(precio(moneda, r.maximo))}</div>
@@ -141,7 +144,7 @@ export function textoAvisoCompra(r: ResultadoCompra, moneda: string, precioVenta
 export function htmlCompra(r: ResultadoCompra, moneda: string, precioVenta: number, ref: Referencia = {}): string {
   const tabla = (lineas: LineaGasto[]) => `<table><tr><th>Concepto</th><th>Detalle</th><th class="num">Monto</th></tr>${lineas.map((x) => `<tr><td>${escapar(x.concepto)}</td><td>${escapar(x.detalle)}</td><td class="num">${escapar(precio(moneda, x.monto))}</td></tr>`).join('')}</table>`;
   return documento(`
-    <div class="marca">PropiedadLibre · Kit del broker</div>
+    ${MARCA}
     <h1>Gastos de compraventa</h1>
     <div class="ref">${escapar(ref.referencia?.trim() || '')}${ref.referencia ? ' · ' : ''}Precio ${escapar(precio(moneda, precioVenta))}</div>
     <div class="caja">El comprador pone en total<b>${escapar(precio(moneda, r.comprador.total))}</b></div>
@@ -167,7 +170,7 @@ export function textoAvisoRentabilidad(d: DatosRentabilidad, r: ResultadoRentabi
 export function htmlRentabilidad(d: DatosRentabilidad, r: ResultadoRentabilidad, moneda: string, ref: Referencia = {}): string {
   const fila = (a: string, b: string) => `<tr><td>${escapar(a)}</td><td class="num">${escapar(b)}</td></tr>`;
   return documento(`
-    <div class="marca">PropiedadLibre · Kit del broker</div>
+    ${MARCA}
     <h1>Rentabilidad estimada</h1>
     <div class="ref">${escapar(ref.referencia?.trim() || '')}</div>
     <div class="caja">Rentabilidad neta anual<b>${escapar(p1(r.netaPct))}</b>Bruta: ${escapar(p1(r.brutaPct))}</div>
@@ -200,7 +203,7 @@ export function textoAvisoCredito(d: DatosCredito, r: ResultadoCredito, ref: Ref
 export function htmlCredito(d: DatosCredito, r: ResultadoCredito, ref: Referencia = {}): string {
   const fila = (a: string, b: string) => `<tr><td>${escapar(a)}</td><td class="num">${escapar(b)}</td></tr>`;
   return documento(`
-    <div class="marca">PropiedadLibre · Kit del broker</div>
+    ${MARCA}
     <h1>Crédito hipotecario UVA</h1>
     <div class="ref">${escapar(ref.referencia?.trim() || '')}</div>
     <div class="caja">Primera cuota<b>${escapar(pesosAvisos(r.cuotaPesos))}</b>Se ajusta todos los meses por UVA (inflación).</div>
