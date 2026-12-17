@@ -62,7 +62,8 @@ jobs:
 
       - name: Compilar
         working-directory: android
-        run: ./gradlew assembleRelease --no-daemon
+        # Solo procesadores de teléfonos (ARM): el APK pesa menos de la mitad que con los de emulador (x86).
+        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=armeabi-v7a,arm64-v8a
 
       - name: Nombre del archivo
         run: |

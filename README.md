@@ -16,7 +16,7 @@ La explicación completa (qué es, cada cálculo con su fórmula, la arquitectur
 2. Abrilo. Si Android lo pide, permití "instalar apps de origen desconocido" para el navegador o el administrador de archivos.
 3. Listo: no pide cuenta ni internet.
 
-**Actualizaciones:** cada cambio que entra a la rama principal publica una versión nueva en Releases. Se instala encima de la anterior y no se pierde lo guardado. Para enterarte, en GitHub tocá **Watch → Custom → Releases**.
+**Actualizaciones:** cada cambio que entra a la rama principal publica una versión nueva en Releases. Se instala encima de la anterior y no se pierde lo guardado. La app avisa sola cuando hay una versión nueva: tocás **Actualizar** y después **Instalar** (ver [docs/5-apk.md](docs/5-apk.md#actualización-automática)).
 
 Si tenías instalada una versión de prueba anterior a la 0.1.5, desinstalala una vez antes de instalar la nueva (estaba firmada con otra clave).
 

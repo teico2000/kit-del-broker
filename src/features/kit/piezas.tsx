@@ -9,6 +9,8 @@ import { formatearMonto, mascaraFecha } from '../../lib/kit/entrada';
 import { fechaDeTexto, fechaLarga } from '../../lib/kit/fechas';
 import { mensajeDeError } from '../../lib/formato';
 import { prepararEnvio } from './envio';
+import type { EstadoActualizacion } from './useActualizacion';
+import { tamanoATexto } from '../../lib/kit/actualizacion';
 
 /** Abre WhatsApp con el texto listo; la persona elige el chat. En web y sin WhatsApp cae al menú de compartir. */
 export async function mandarPorWhatsapp(texto: string): Promise<void> {
@@ -307,6 +309,38 @@ export function Nota({ texto }: { texto: string }) {
     <View style={{ flexDirection: 'row', gap: espacio.s, alignItems: 'flex-start' }}>
       <Feather name="info" size={14} color={color.tinta400} style={{ marginTop: 3 }} />
       <Text style={[tipo.secundario, { flex: 1, fontSize: 13, lineHeight: 18 }]}>{texto}</Text>
+    </View>
+  );
+}
+
+/** Tarjeta "Hay una versión nueva": baja el APK y abre el instalador. Solo aparece en Android cuando hay algo nuevo. */
+export function AvisoActualizacion({ estado, onActualizar, onManual }: { estado: EstadoActualizacion; onActualizar: () => void; onManual: () => void }) {
+  if (estado.paso === 'nada') return null;
+  const { version } = estado;
+  const tam = tamanoATexto(version.bytes);
+  const bajando = estado.paso === 'bajando';
+  return (
+    <View accessibilityLiveRegion="polite" style={{ backgroundColor: color.pino50, borderRadius: radio.l, padding: espacio.l, gap: espacio.m, borderWidth: 1, borderColor: color.pino300 }}>
+      <View style={{ flexDirection: 'row', gap: espacio.m, alignItems: 'flex-start' }}>
+        <Feather name="download-cloud" size={20} color={color.pino700} style={{ marginTop: 2 }} />
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text style={tipo.cuerpoFuerte}>Hay una versión nueva del Kit ({version.version})</Text>
+          <Text style={tipo.secundario} numberOfLines={3}>
+            {bajando ? `Bajando… ${Math.round(estado.avance * 100)} %` : version.notas || 'Mejoras y arreglos.'}
+          </Text>
+          <Text style={[tipo.secundario, { fontSize: 12 }]}>Se instala encima: no perdés tus contratos ni tus datos.</Text>
+        </View>
+      </View>
+      {bajando && (
+        <View style={{ height: 6, borderRadius: 3, backgroundColor: color.pino100, overflow: 'hidden' }}>
+          <View style={{ width: `${Math.round(estado.avance * 100)}%`, height: '100%', backgroundColor: color.pino700 }} />
+        </View>
+      )}
+      {estado.paso === 'error' && <Aviso tono="peligro" texto={`${estado.mensaje} Podés reintentar o bajarla desde GitHub.`} />}
+      <View style={{ flexDirection: 'row', gap: espacio.s }}>
+        <Boton titulo={bajando ? 'Bajando…' : tam ? `Actualizar · ${tam}` : 'Actualizar'} icono="download" cargando={bajando} onPress={onActualizar} style={{ flex: 1 }} />
+        {estado.paso === 'error' && <Boton titulo="GitHub" icono="external-link" variante="secundario" onPress={onManual} />}
+      </View>
     </View>
   );
 }

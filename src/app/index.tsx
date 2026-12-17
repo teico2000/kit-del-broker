@@ -5,7 +5,8 @@ import { ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { color, espacio, fuente, radio, tipo } from '../components/theme';
 import { Aviso, Contenido, Presionable } from '../components/ui';
-import { FilaCalculadora, Grupo, SinConexion, TarjetaOscura } from '../features/kit/piezas';
+import { AvisoActualizacion, FilaCalculadora, Grupo, SinConexion, TarjetaOscura } from '../features/kit/piezas';
+import { useActualizacion } from '../features/kit/useActualizacion';
 import { useContratos } from '../features/kit/useContratos';
 import { usePerfil } from '../features/kit/usePerfil';
 import { precio } from '../lib/formato';
@@ -55,6 +56,7 @@ export default function KitInicio() {
   const { perfil, firma } = usePerfil();
   const proximos = useMemo(() => (lista ? proximosAjustes(lista, INDICES_EMPAQUETADOS, hoyIso()) : []), [lista]);
   const ej = useEjemplos();
+  const { estado: actualizacion, actualizar, abrirDescargaManual } = useActualizacion();
   const iclAlDia = ultimoIcl !== null && ultimoIcl >= actualizado;
 
   return (
@@ -70,6 +72,8 @@ export default function KitInicio() {
             <Text style={tipo.secundario}>Sin cuenta y sin conexión. Cada cálculo sale con un aviso listo para WhatsApp o PDF.</Text>
           </View>
         </View>
+
+        <AvisoActualizacion estado={actualizacion} onActualizar={() => { void actualizar(); }} onManual={abrirDescargaManual} />
 
         <TarjetaOscura>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>

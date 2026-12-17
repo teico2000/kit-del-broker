@@ -26,3 +26,4 @@ Registro de las decisiones del proyecto, con la fecha y el motivo. Si alguna se 
 - Confirmar los porcentajes por defecto (honorarios, sellos, escribano) con el colegio de martilleros, el colegio de escribanos y ARBA.
 - Si se publica fuera de la tesis: build de iOS y publicación en tiendas.
 - Funcionalidades para desarrolladoras (índice CAC, planes de pago en pozo) quedaron para después del MVP.
+| 17/12/2026 | **Actualización automática desde GitHub Releases:** la app avisa, baja el APK y abre el instalador (un toque). Módulo nativo propio en `modules/instalador-apk/`, sin dependencias nuevas. APK solo para procesadores ARM. | Matteo quiere que quien tenga el APK (Octavio) reciba cada versión sola. Sin Play Store, Android siempre pide tocar "Instalar". EAS Update necesitaba cuenta y servidores de Expo. |
