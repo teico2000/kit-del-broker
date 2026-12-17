@@ -43,11 +43,23 @@ Android solo instala una versión encima de otra si las dos están firmadas **co
 
 ## Instalar y actualizar
 
-1. Desde el teléfono, entrar a [Releases](https://github.com/teico2000/kit-del-broker/releases/latest) con una cuenta de GitHub que tenga acceso (el repo es privado) y bajar el `.apk`.
+1. Desde el teléfono, entrar a [Releases](https://github.com/teico2000/kit-del-broker/releases/latest) y bajar el `.apk` (solo la primera vez).
 2. Abrirlo y permitir "instalar apps de origen desconocido" si Android lo pide.
-3. Para enterarse de versiones nuevas: en GitHub, **Watch → Custom → Releases**. Llega un mail con cada versión.
 
-La app no busca actualizaciones sola: como el repo es privado, haría falta un token dentro de la app, y no vale la pena para la tesis.
+### Actualización automática
+
+Desde la versión que trae esto, **la app se fija sola si hay una versión nueva** cada vez que se abre (y al volver a ella, como mucho una vez por hora):
+
+1. Pregunta a la API pública de GitHub por el último Release (el repo es público: no hace falta token).
+2. Si el número de build del Release es mayor que el de la app, el inicio muestra **"Hay una versión nueva del Kit"** con lo que cambió.
+3. Con **Actualizar**, baja el APK dentro de la app (con barra de avance) y abre el instalador de Android.
+4. La persona toca **Instalar**. La primera vez Android pide además permitir instalar apps desde el Kit.
+
+Android no deja instalar un APK sin ese toque si no viene de Play Store: es lo más automático posible sin la tienda. Sin señal, o si GitHub no responde, la app no muestra nada y sigue andando igual. Si la descarga falla, aparece un botón para bajarlo desde GitHub.
+
+Lo que hace cada parte: `src/lib/kit/actualizacion.ts` (lee el Release y compara versiones, con tests), `src/lib/device/actualizar.ts` (red y descarga), `src/features/kit/useActualizacion.ts` (cuándo preguntar) y `modules/instalador-apk/` (módulo nativo propio de Android que abre el instalador, sin dependencias externas).
+
+> Las versiones anteriores a esta no buscan actualizaciones: hay que instalar a mano una sola vez la primera que lo trae.
 
 ## Si el build falla
 
